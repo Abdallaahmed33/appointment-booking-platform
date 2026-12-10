@@ -31,7 +31,7 @@ function BookModal({ s, onClose }) {
     try { await api('/bookings', { method: 'POST', body: { service_id: s.id, date, time } }); nav('/bookings'); } catch (e) { setMsg(e.message); }
   };
   return <div className="overlay" onClick={onClose}><div className="modal" onClick={e => e.stopPropagation()}>
-    <h3>حجز: {s.name}</h3><p className="muted">{s.provider} · {s.duration} دقيقة · {s.price} ج.م</p>
+    <h3>حجز: {s.name}</h3><p className="muted"><bdi>{s.provider}</bdi> · <bdi>{s.duration}</bdi> دقيقة · <bdi>{s.price}</bdi> ج.م</p>
     <input type="date" min={today} value={date} onChange={e => setDate(e.target.value)} />
     <div className="slots">{slots.length ? slots.map(t => <button key={t} className={'slot' + (t === time ? ' on' : '')} onClick={() => setTime(t)}>{t}</button>) : <p className="muted">مفيش مواعيد متاحة في اليوم ده</p>}</div>
     {msg && <p className="err">{msg}</p>}
@@ -46,7 +46,7 @@ function Home() {
   return <main><section className="hero"><h1>احجز موعدك في ثواني</h1><p>اختار الخدمة، اختار الوقت، وخلاص.</p>
     <input placeholder="ابحث عن خدمة أو مقدّم خدمة..." value={q} onChange={e => setQ(e.target.value)} /></section>
     <div className="grid">{f.map(s => <div className="card" key={s.id}><h3>{s.name}</h3><p className="muted">{s.description}</p>
-      <p>👤 {s.provider} · ⏱ {s.duration} د</p><div className="row"><b>{s.price} ج.م</b><button className="btn" onClick={() => setSel(s)}>احجز</button></div></div>)}
+      <p>👤 <bdi>{s.provider}</bdi> · ⏱ <bdi>{s.duration}</bdi> د</p><div className="row"><b><bdi>{s.price}</bdi> ج.م</b><button className="btn" onClick={() => setSel(s)}>احجز</button></div></div>)}
       {!f.length && <p className="muted">مفيش خدمات لسه.</p>}</div>
     {sel && <BookModal s={sel} onClose={() => setSel(null)} />}</main>;
 }
@@ -71,7 +71,7 @@ function Bookings() {
   const set = async (id, status) => { await api('/bookings/' + id, { method: 'PATCH', body: { status } }); load(); };
   return <main><h2>{user.role === 'client' ? 'حجوزاتي' : 'الحجوزات'}</h2><div className="grid">
     {list.map(b => <div className="card" key={b.id}><div className="row"><h3>{b.service}</h3><span className={'tag ' + b.status}>{ST[b.status]}</span></div>
-      <p>📆 {b.date} الساعة {b.time}</p><p className="muted">{user.role === 'client' ? 'مقدّم الخدمة: ' + b.provider : 'العميل: ' + b.client} · {b.price} ج.م</p>
+      <p>📆 {b.date} الساعة {b.time}</p><p className="muted">{user.role === 'client' ? 'مقدّم الخدمة: ' : 'العميل: '}<bdi>{user.role === 'client' ? b.provider : b.client}</bdi> · <bdi>{b.price}</bdi> ج.م</p>
       <div className="row">
         {['pending', 'confirmed'].includes(b.status) && <button className="ghost" onClick={() => set(b.id, 'cancelled')}>إلغاء</button>}
         {user.role !== 'client' && b.status === 'pending' && <button className="btn" onClick={() => set(b.id, 'confirmed')}>تأكيد</button>}
@@ -88,7 +88,7 @@ function Provider() {
     <input placeholder="اسم الخدمة" value={f.name} onChange={set('name')} required /><input placeholder="وصف" value={f.description} onChange={set('description')} />
     <input type="number" placeholder="السعر" value={f.price} onChange={set('price')} required /><input type="number" min="10" step="5" placeholder="المدة بالدقايق" value={f.duration} onChange={set('duration')} required />
     {err && <p className="err">{err}</p>}<button className="btn">إضافة خدمة</button></form>
-    <div className="grid">{list.map(s => <div className="card" key={s.id}><h3>{s.name}</h3><p className="muted">{s.price} ج.م · {s.duration} د</p>
+    <div className="grid">{list.map(s => <div className="card" key={s.id}><h3>{s.name}</h3><p className="muted"><bdi>{s.price}</bdi> ج.م · <bdi>{s.duration}</bdi> د</p>
       <button className="ghost" onClick={async () => { if (confirm('حذف الخدمة وإلغاء حجوزاتها؟')) { await api('/services/' + s.id, { method: 'DELETE' }); load(); } }}>حذف</button></div>)}</div></main>;
 }
 
